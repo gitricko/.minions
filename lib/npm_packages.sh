@@ -43,8 +43,7 @@ install_npm_package() {
         --loglevel error \
         --no-save \
         --legacy-peer-deps \
-        --prefer-offline \
-        --no-optional
+        --prefer-offline 
 
     # Fix macOS quarantine
     fix_macos_quarantine "${npm_prefix}/lib/node_modules/.bin"
@@ -102,22 +101,6 @@ ensure_omniroute() {
     mkdir -p "${MINIONS_HOME}/lib/omniroute"
     install_npm_package "omniroute" "${OMNIROUTE_VERSION}" "${MINIONS_HOME}/lib/omniroute" "omniroute" "bin/omniroute.mjs"
 
-    # sharp and better-sqlite3 are OPTIONAL deps → dropped by --no-optional in
-    # install_npm_package. sharp loads in the Next.js instrumentation hook:
-    # a missing platform binary (@img/sharp-linux-x64 + libvips) aborts the
-    # hook and EVERY route answers HTTP 500 while the CLI banner still says
-    # "running". better-sqlite3 is the preferred DB sync driver (falls back to
-    # node:sqlite). Install explicitly WITHOUT --no-optional — npm resolves the
-    # platform binary for the current os/arch itself. Same fix as 9router's
-    # wreq-js/playwright-core (#5245).
-    "${system_npm}" install "sharp@^0.35.5" "better-sqlite3@^13.0.3" \
-        --prefix "${MINIONS_HOME}/lib/omniroute/npm" \
-        --no-audit \
-        --no-fund \
-        --loglevel error \
-        --no-save \
-        --legacy-peer-deps \
-        --prefer-offline || echo "WARNING: omniroute native deps (sharp/better-sqlite3) install failed" >&2
 
     # Create symlink in bin
     ln -sf "${MINIONS_HOME}/lib/omniroute/omniroute" "${MINIONS_HOME}/bin/omniroute"
