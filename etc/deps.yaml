@@ -18,28 +18,28 @@ dependencies:
     drift_check: false
 
   - name: HERMES
-    version: "v0.23.1"
+    version: "v0.23.5"
     source_type: github_tag
     repo: NousResearch/hermes-agent
     selector: "v0*"
     sha_source: none
 
   - name: PI
-    version: "1.5.2"
+    version: "1.7.0"
     source_type: npm
     package: "@earendil-works/pi-coding-agent"
     channel: latest
     sha_source: none
 
   - name: OMNIROUTE
-    version: "3.8.53"
+    version: "3.8.54"
     source_type: npm
     package: omniroute
     channel: latest
     sha_source: none
 
   - name: NINEROUTER
-    version: "0.5.119"
+    version: "0.5.123"
     source_type: npm
     package: 9router
     channel: latest
@@ -60,36 +60,36 @@ dependencies:
       macos_arm64: "af6202f5370a3a5209e85dc543758dfd9f44c8726626a236730cd603a67a8559"
 
   - name: UV
-    version: "0.13.8"
+    version: "0.13.10"
     source_type: release_tarball
     repo: astral-sh/uv
     release_url: https://github.com/astral-sh/uv/releases/download/{{VERSION}}/
     sha_source: release_assets
     platforms: [linux_x64, linux_arm64, macos_x64, macos_arm64]
     sha256:
-      linux_x64: "5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91"
-      linux_arm64: "74f2f5c6024d397481db228db8fc25eed420db192243f88438c118e7e013e585"
-      macos_x64: "a04c2ffeac28b2003a2c13caf538ab425fcd7def3e4a41571f4a8fb370a66af3"
-      macos_arm64: "6b71028a6b904f2ae3340ef52e595512de807d06c0a20eaef2f692581b246558"
+      linux_x64: "bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c"
+      linux_arm64: "14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
+      macos_x64: "153e03197588204c04fc4c81cc4bafbfa4280222a385e4ee36a87aeec0ae63b4"
+      macos_arm64: "e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
 
   - name: MNEMON
-    version: "v0.2.13"
+    version: "v0.2.15"
     source_type: github_tag
     repo: mnemon-dev/mnemon
     sha_source: none
 
   - name: OLLAMA
-    version: "v0.40.16"
+    version: "v0.40.19"
     source_type: github_tag
     repo: ollama/ollama
     release_url: https://github.com/ollama/ollama/releases/download/{{VERSION}}/
     sha_source: shasums
     platforms: [linux_x64, linux_arm64, macos_x64, macos_arm64]
     sha256:
-      linux_x64: "87bfafb2acbc89b2e6a1be0a9043de6aa75fb450696f86bc426e65fc448f788d"
-      linux_arm64: "e45b8e6dcb86cb9f3057396351655079c9a4879b4ced2678c9350d375dcbc224"
-      macos_x64: "a743717494315da7cd352982b805f6b992d4b4452ca117fd5fbf86c4ee46fca0"
-      macos_arm64: "a743717494315da7cd352982b805f6b992d4b4452ca117fd5fbf86c4ee46fca0"
+      linux_x64: "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f"
+      linux_arm64: "29e1dd8826628d73c49655b497c70cb3f3c40f7d0d43ca8f8a150a4e6e4dbc72"
+      macos_x64: "c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942"
+      macos_arm64: "c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942"
 
   - name: TAILSCALE
     version: "1.104.7"

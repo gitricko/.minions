@@ -43,8 +43,7 @@ install_npm_package() {
         --loglevel error \
         --no-save \
         --legacy-peer-deps \
-        --prefer-offline \
-        --no-optional
+        --prefer-offline 
 
     # Fix macOS quarantine
     fix_macos_quarantine "${npm_prefix}/lib/node_modules/.bin"
@@ -101,6 +100,7 @@ ensure_omniroute() {
     . "${MINIONS_HOME}/etc/versions.env"
     mkdir -p "${MINIONS_HOME}/lib/omniroute"
     install_npm_package "omniroute" "${OMNIROUTE_VERSION}" "${MINIONS_HOME}/lib/omniroute" "omniroute" "bin/omniroute.mjs"
+
 
     # Create symlink in bin
     ln -sf "${MINIONS_HOME}/lib/omniroute/omniroute" "${MINIONS_HOME}/bin/omniroute"
