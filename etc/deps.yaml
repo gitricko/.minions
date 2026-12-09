@@ -25,7 +25,7 @@ dependencies:
     sha_source: none
 
   - name: PI
-    version: "1.8.0"
+    version: "1.9.0"
     source_type: npm
     package: "@earendil-works/pi-coding-agent"
     channel: latest
@@ -39,7 +39,7 @@ dependencies:
     sha_source: none
 
   - name: NINEROUTER
-    version: "0.5.128"
+    version: "0.5.131"
     source_type: npm
     package: 9router
     channel: latest
@@ -47,17 +47,17 @@ dependencies:
 
 
   - name: NODE
-    version: "26.14.0"
+    version: "26.15.0"
     source_type: release_tarball
     repo: nodejs/node
     release_url: https://nodejs.org/dist/v{{VERSION}}/
     sha_source: shasums
     platforms: [linux_x64, linux_arm64, macos_x64, macos_arm64]
     sha256:
-      linux_x64: "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"
-      linux_arm64: "99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b"
-      macos_x64: "01aaf60d9c3b1c31f455775aa9d5412505b1de6298e50ce1d5d9adb3f2076b1a"
-      macos_arm64: "57b68150e469154b550b3c7cc37311c53daeeb8517641d601e40c53e4c8ce26a"
+      linux_x64: "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6"
+      linux_arm64: "9e5b85bcf94d014fa1790a3215f9d72974ad5832fa9f9b9459fa01d415fd30af"
+      macos_x64: "6ea62e191315c53c3151e0e28ea4bf7c170b72872774d34f9d7176b5f411aa22"
+      macos_arm64: "301ba5407ac685098145d542eebcba79937595064d4b65a57a94321821c2cf1f"
 
   - name: UV
     version: "0.13.13"
