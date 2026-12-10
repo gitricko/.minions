@@ -153,6 +153,37 @@ test_broken_symlink() {
     rm -rf "$tmp"
 }
 
+# ── Test 6: Herdr section reports not-installed without severity change ────
+test_herdr_section_not_installed() {
+    local tmp
+    tmp="$(mktemp -d)"
+    local mh="${tmp}/.minions"
+    mkdir -p "${mh}"
+
+    local output
+    output=$(run_self_check "${mh}" "herdr")
+    local rc=$?
+
+    if echo "$output" | grep -q "Herdr"; then
+        ok "test_herdr_section_present"
+    else
+        bad "test_herdr_section_present" "Herdr section missing. Output: $output"
+    fi
+    # herdr-specific skip line (tailscale's skip line also says "not installed -- skip")
+    if echo "$output" | grep -q -- "--no-herdr"; then
+        ok "test_herdr_not_installed_skip"
+    else
+        bad "test_herdr_not_installed_skip" "expected herdr not-installed skip line. Output: $output"
+    fi
+    # presence-only section must not change severity (missing knowledge => rc 1)
+    if [ $rc -eq 1 ]; then
+        ok "test_herdr_section_no_extra_severity"
+    else
+        bad "test_herdr_section_no_extra_severity" "expected exit 1, got $rc. Output: $output"
+    fi
+    rm -rf "$tmp"
+}
+
 # ── Run all tests ──────────────────────────────────────────────────────────
 echo "════════════════════════════════════════════════════════════"
 echo " Self-Check Persistence Unit Tests"
@@ -164,6 +195,7 @@ test_standalone_mode_all_directories
 test_mixed_mode
 test_missing_knowledge
 test_broken_symlink
+test_herdr_section_not_installed
 
 echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"

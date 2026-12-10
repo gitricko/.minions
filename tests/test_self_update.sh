@@ -276,10 +276,49 @@ _fixture_sha_fetch() { # tmpenv tmpdeps tmpnode
     || { bad "sha-fetch TAILSCALE" "linux_x64 sha wrong"; return 1; }
   grep -q 'linux_arm64: "ffff9999ffff9999ffff9999ffff9999ffff9999ffff9999ffff9999ffff9999"' "$tmpdeps" \
     || { bad "sha-fetch TAILSCALE" "linux_arm64 sha wrong"; return 1; }
+  # HERDR (sha_source: github_assets -> release JSON assets[].digest; with
+  # base_override the base path IS the release JSON file, rel is empty)
+  local hdver hdjson
+  hdver=$(python3 -c "import yaml; print(next(d['version'] for d in yaml.safe_load(open('$tmpdeps'))['dependencies'] if d['name']=='HERDR'))")
+  hdjson="$(dirname "$tmpenv")/herdr-release.json"
+  python3 - "$hdjson" <<'PY'
+import json, sys
+assets = []
+for os_seg, sha in (('linux-x86_64', '11'), ('linux-aarch64', '22'),
+                    ('macos-x86_64', '33'), ('macos-aarch64', '44')):
+    assets.append({'name': 'herdr-' + os_seg, 'digest': 'sha256:' + sha * 32})
+json.dump({'tag_name': 'vX', 'assets': assets}, open(sys.argv[1], 'w'))
+PY
+  if ! SHA_FETCH_BASE="$hdjson" \
+      VERSIONS_ENV="$tmpenv" DEPS_YAML="$tmpdeps" NODE_VERSION_FILE="$tmpnode" \
+      bash "${REPO_ROOT}/scripts/bump.sh" --open-pr "HERDR=$hdver" >/dev/null 2>&1; then
+    bad "sha-fetch HERDR" "non-zero exit"; return 1
+  fi
+  grep -q 'linux_x64: "1111111111111111111111111111111111111111111111111111111111111111"' "$tmpdeps" \
+    || { bad "sha-fetch HERDR" "linux_x64 sha wrong"; return 1; }
+  grep -q 'macos_arm64: "4444444444444444444444444444444444444444444444444444444444444444"' "$tmpdeps" \
+    || { bad "sha-fetch HERDR" "macos_arm64 sha wrong"; return 1; }
+  # HC (sha_source: release_manifest -> {release_url}/manifest.json targets[...].sha256)
+  local hcver hcfix
+  hcver=$(python3 -c "import yaml; print(next(d['version'] for d in yaml.safe_load(open('$tmpdeps'))['dependencies'] if d['name']=='HC'))")
+  hcfix="$(dirname "$tmpenv")/hc"
+  mkdir -p "$hcfix"
+  cat > "$hcfix/manifest.json" <<'JSON'
+{"version":"0.1.23","targets":{"linux-x86_64":{"url":"x","sha256":"5555555555555555555555555555555555555555555555555555555555555555"},"linux-aarch64":{"url":"x","sha256":"6666666666666666666666666666666666666666666666666666666666666666"},"macos-x86_64":{"url":"x","sha256":"7777777777777777777777777777777777777777777777777777777777777777"},"macos-aarch64":{"url":"x","sha256":"8888888888888888888888888888888888888888888888888888888888888888"}}}
+JSON
+  if ! SHA_FETCH_BASE="$hcfix" \
+      VERSIONS_ENV="$tmpenv" DEPS_YAML="$tmpdeps" NODE_VERSION_FILE="$tmpnode" \
+      bash "${REPO_ROOT}/scripts/bump.sh" --open-pr "HC=$hcver" >/dev/null 2>&1; then
+    bad "sha-fetch HC" "non-zero exit"; return 1
+  fi
+  grep -q 'linux_x64: "5555555555555555555555555555555555555555555555555555555555555555"' "$tmpdeps" \
+    || { bad "sha-fetch HC" "linux_x64 sha wrong"; return 1; }
+  grep -q 'macos_arm64: "8888888888888888888888888888888888888888888888888888888888888888"' "$tmpdeps" \
+    || { bad "sha-fetch HC" "macos_arm64 sha wrong"; return 1; }
   # sync-versions must have propagated one fetched digest into versions.env
   grep -q 'NODE_SHA256_LINUX_X64="dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444dddd4444"' "$tmpenv" \
     || { bad "sha-fetch NODE" "versions.env not regenerated"; return 1; }
-  ok "bump.sh --open-pr fetches real SHAs for NODE/UV/TAILSCALE (fixture, D8)"
+  ok "bump.sh --open-pr fetches real SHAs for NODE/UV/TAILSCALE/HERDR/HC (fixture, D8)"
 }
 test_sha_fetch() { with_temp_env _fixture_sha_fetch; }
 

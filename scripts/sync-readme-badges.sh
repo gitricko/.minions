@@ -45,6 +45,8 @@ LABELS = {
     'NODE': 'Node.js',
     'UV': 'uv',
     'OLLAMA': 'Ollama',
+    'HERDR': 'herdr',
+    'HC': 'hc',
 }
 
 for dep in deps['dependencies']:

@@ -70,6 +70,50 @@ get_download_url() {
             esac
             echo "https://github.com/astral-sh/uv/releases/download/${version}/uv-${uv_target}.tar.gz"
             ;;
+        herdr)
+            # Raw per-platform binary; release tag carries the v prefix
+            case "${PLATFORM}" in
+                linux-x64)
+                    herdr_asset="herdr-linux-x86_64"
+                    ;;
+                linux-arm64)
+                    herdr_asset="herdr-linux-aarch64"
+                    ;;
+                macos-x64)
+                    herdr_asset="herdr-macos-x86_64"
+                    ;;
+                macos-arm64)
+                    herdr_asset="herdr-macos-aarch64"
+                    ;;
+                *)
+                    echo "Unsupported platform for herdr: ${PLATFORM}" >&2
+                    return 1
+                    ;;
+            esac
+            echo "https://github.com/herdrdev/herdr/releases/download/v${version}/${herdr_asset}"
+            ;;
+        hc)
+            # hc (herdr-core) tarballs live on releases.herdr.dev, not GitHub releases
+            case "${PLATFORM}" in
+                linux-x64)
+                    hc_target="linux-x86_64"
+                    ;;
+                linux-arm64)
+                    hc_target="linux-aarch64"
+                    ;;
+                macos-x64)
+                    hc_target="macos-x86_64"
+                    ;;
+                macos-arm64)
+                    hc_target="macos-aarch64"
+                    ;;
+                *)
+                    echo "Unsupported platform for hc: ${PLATFORM}" >&2
+                    return 1
+                    ;;
+            esac
+            echo "https://releases.herdr.dev/core/${version}/herdr-core-${hc_target}.tar.gz"
+            ;;
         pi)
             # Pi-Agent is now installed via npm (not standalone binary)
             # This function is kept for compatibility but returns empty for pi

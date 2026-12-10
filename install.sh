@@ -105,6 +105,8 @@ INSTALL_NINEROUTER=1
 INSTALL_PI=1
 INSTALL_OLLAMA=1
 INSTALL_TAILSCALE=1
+INSTALL_HERDR=1
+INSTALL_HC=1
 TAILSCALE_MODE="userspace"
 # Tracks whether a tailscale flag was explicitly passed this run
 _TAILSCALE_FLAG=0
@@ -136,6 +138,14 @@ while [ $# -gt 0 ]; do
             INSTALL_OLLAMA=0
             shift
             ;;
+        --no-herdr)
+            INSTALL_HERDR=0
+            shift
+            ;;
+        --no-hc)
+            INSTALL_HC=0
+            shift
+            ;;
         --no-tailscale)
             INSTALL_TAILSCALE=0
             _TAILSCALE_FLAG=1
@@ -154,11 +164,13 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h|--help)
-            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root]"
+            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root] [--no-herdr] [--no-hc]"
             echo ""
             echo "  --no-tailscale    Skip Tailscale (default: installed, userspace)"
             echo "  --tailscale       Install Tailscale (userspace, no sudo) [default]"
             echo "  --tailscale-root  Install Tailscale and defer to systemd (requires root)"
+            echo "  --no-herdr        Skip herdr CLI (default: installed)"
+            echo "  --no-hc           Skip hc / herd-core (default: installed)"
             echo ""
             echo "Environment variables (set before running):"
             echo "  OMNIROUTE_PORT=20128  (default)"
@@ -288,6 +300,10 @@ fi
 # shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/tailscale.sh"
 # shellcheck disable=SC1091
+. "${MINIONS_HOME}/lib/herdr.sh"
+# shellcheck disable=SC1091
+. "${MINIONS_HOME}/lib/hc.sh"
+# shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/pi-settings.sh"
 
 # Step 2: Source versions (generated from deps.yaml)
@@ -355,6 +371,22 @@ if [ "${INSTALL_TAILSCALE}" -eq 1 ]; then
     # Non-fatal: opt-in feature, fail open so base install still succeeds
     if ! ensure_tailscale "${MINIONS_HOME}"; then
         log_warn "Tailscale install failed (mode=${TAILSCALE_MODE}) — continuing without it"
+    fi
+fi
+
+if [ "${INSTALL_HERDR}" -eq 1 ]; then
+    log_info "Installing herdr..."
+    # Non-fatal: opt-out component, fail open so base install still succeeds
+    if ! ensure_herdr "${MINIONS_HOME}"; then
+        log_warn "herdr install failed — continuing without it"
+    fi
+fi
+
+if [ "${INSTALL_HC}" -eq 1 ]; then
+    log_info "Installing hc (herd-core)..."
+    # Non-fatal: opt-out component, fail open so base install still succeeds
+    if ! ensure_hc "${MINIONS_HOME}"; then
+        log_warn "hc install failed — continuing without it"
     fi
 fi
 

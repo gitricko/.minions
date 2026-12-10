@@ -286,6 +286,31 @@ test_status_sh_wrapper() {
   fi
 }
 
+# Test 10: herdr + hc rows present (absent -> not_installed, no severity)
+test_herdr_hc_rows() {
+  local tmp; tmp=$(mktemp -d -t status-XXXXXX)
+  local mh="$tmp/.minions"; mkdir -p "$mh/var/run" "$mh/etc" "$mh/bin"
+  touch "$mh/var/run/ready"
+  local out
+  out=$(HOME="$tmp/home" MINIONS_HOME="$mh" bash "${REPO_ROOT}/status.sh" 2>&1) || true
+  if echo "$out" | grep -q "herdr"; then
+    ok "test_herdr_row_present"
+  else
+    bad "test_herdr_row_present" "herdr row missing: $out"
+  fi
+  if echo "$out" | grep -Eq '^  hc[[:space:]]'; then
+    ok "test_hc_row_present"
+  else
+    bad "test_hc_row_present" "hc row missing: $out"
+  fi
+  if echo "$out" | grep -q "not installed"; then
+    ok "test_herdr_hc_not_installed"
+  else
+    bad "test_herdr_hc_not_installed" "expected not-installed detail: $out"
+  fi
+  rm -rf "$tmp"
+}
+
 # ── Run ──
 echo "════════════════════════════════════════════════════════════"
 echo " Status Consolidation Tests (#66) — TDD red phase"
@@ -300,6 +325,7 @@ test_port_probe_lib
 test_boot_footer_truthful
 test_status_lib_invariants
 test_status_sh_wrapper
+test_herdr_hc_rows
 
 echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"

@@ -9,6 +9,9 @@
 # (used by hermetic tests) leave sha256 untouched. Guardrails:
 #   - npm deps + MINIONS/HERMES use sha_source: none (no fetch).
 #   - Platform -> asset naming is embedded; override base via SHA_FETCH_BASE.
+#   - sha_source: github_assets reads release JSON asset digests (HERDR),
+#     release_manifest reads {release_url}/manifest.json (HC); neither
+#     upstream serves {asset}.sha256 sidecars.
 #
 # Usage: scripts/bump.sh DEP=VERSION [DEP2=VERSION ...] [--dry-run] [--open-pr]
 # Env overrides (for hermetic tests): VERSIONS_ENV, DEPS_YAML, NODE_VERSION_FILE, SHA_FETCH_BASE.
@@ -51,6 +54,8 @@ BUMPS=()
 # sha_source behaviour:
 #   shasums        -> NODE: parse SHASUMS256.txt for node-v{V}-{os}-{arch}.tar.xz
 #   release_assets -> UV/TAILSCALE: read `{asset}.sha256` (whole file is the digest)
+#   github_assets  -> HERDR: release JSON assets[].digest
+#   release_manifest -> HC: {release_url}/manifest.json targets[...].sha256
 #   none           -> no fetch
 populate_shas() {
   local dep="$1" sha_source base
@@ -66,14 +71,16 @@ PY
   fi
   base="${SHA_FETCH_BASE:-}"
   python3 - "${DEPS_YAML}" "${dep}" "${base}" <<'PY'
-import re, sys, urllib.request, yaml
+import re, sys, json, urllib.request, yaml
 path, dep, base_override = sys.argv[1], sys.argv[2], sys.argv[3]
 
 def load(rel):
     # rel is the file basename (e.g. SHASUMS256.txt or uv-X.tar.gz.sha256).
     # In test mode base_override maps it to a local fixture; else fetch upstream.
+    # rel='' (github_assets: whole release JSON) maps base_override to a file.
     if base_override:
-        with open(base_override.rstrip('/') + '/' + rel) as f:
+        target = base_override if not rel else base_override.rstrip('/') + '/' + rel
+        with open(target) as f:
             return f.read()
     return urllib.request.urlopen(release_url + rel, timeout=30).read().decode()
 
@@ -138,6 +145,30 @@ for plat in platforms:
                 print(f"bump.sh: SHA not parsed for {plat} ({asset})", file=sys.stderr)
                 continue
             result[plat] = m.group(1)
+        elif sha_source == 'github_assets':
+            # HERDR: GitHub release JSON carries per-asset digests (assets[].digest)
+            os_seg = 'macos' if plat.startswith('macos') else 'linux'
+            arch_seg = 'x86_64' if arch == 'x64' else 'aarch64'
+            asset = f"herdr-{os_seg}-{arch_seg}"
+            release = json.loads(load(''))
+            digest = next((a.get('digest') or '' for a in release.get('assets', [])
+                           if a.get('name') == asset), '')
+            m = re.match(r'^sha256:([0-9a-f]{64})$', digest)
+            if not m:
+                print(f"bump.sh: digest not found for {plat} ({asset})", file=sys.stderr)
+                continue
+            result[plat] = m.group(1)
+        elif sha_source == 'release_manifest':
+            # HC: release server manifest.json maps target -> {url, sha256}
+            os_seg = 'macos' if plat.startswith('macos') else 'linux'
+            arch_seg = 'x86_64' if arch == 'x64' else 'aarch64'
+            target = f"{os_seg}-{arch_seg}"
+            manifest = json.loads(load('manifest.json'))
+            sha = manifest.get('targets', {}).get(target, {}).get('sha256', '')
+            if not re.match(r'^[0-9a-f]{64}$', sha):
+                print(f"bump.sh: SHA not found for {plat} ({target})", file=sys.stderr)
+                continue
+            result[plat] = sha
         else:
             break
     except Exception as e:

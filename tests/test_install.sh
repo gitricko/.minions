@@ -256,4 +256,50 @@ rm -rf "${_tmp_dir}"
 unset MINIONS_HOME
 
 echo ""
+echo "=== Test 6: herdr + hc ensure (symlink wiring, no network) ==="
+
+# 6a. Pre-populated lib binaries -> ensure_* links them into bin/ without downloading
+_tmp_dir=$(mktemp -d)
+mkdir -p "${_tmp_dir}/bin" "${_tmp_dir}/lib/herdr" "${_tmp_dir}/lib/hc" "${_tmp_dir}/etc"
+touch "${_tmp_dir}/etc/versions.env"
+echo '#!/bin/sh' > "${_tmp_dir}/lib/herdr/herdr"
+echo '#!/bin/sh' > "${_tmp_dir}/lib/hc/herdr-core"
+chmod +x "${_tmp_dir}/lib/herdr/herdr" "${_tmp_dir}/lib/hc/herdr-core"
+MINIONS_HOME="${_tmp_dir}"
+export MINIONS_HOME
+. "${PROJECT_ROOT}/lib/herdr.sh"
+. "${PROJECT_ROOT}/lib/hc.sh"
+
+if ensure_herdr "${_tmp_dir}" && [ -L "${_tmp_dir}/bin/herdr" ] \
+   && [ "$(readlink "${_tmp_dir}/bin/herdr")" = "${_tmp_dir}/lib/herdr/herdr" ]; then
+    log_info "ensure_herdr symlinks bin/herdr -> lib/herdr/herdr"
+else
+    log_error "ensure_herdr did not create bin/herdr symlink"
+    rm -rf "${_tmp_dir}"
+    exit 1
+fi
+
+if ensure_hc "${_tmp_dir}" && [ -L "${_tmp_dir}/bin/hc" ] \
+   && [ -L "${_tmp_dir}/bin/herdr-core" ] \
+   && [ "$(readlink "${_tmp_dir}/bin/hc")" = "${_tmp_dir}/lib/hc/herdr-core" ]; then
+    log_info "ensure_hc symlinks bin/hc and bin/herdr-core -> lib/hc/herdr-core"
+else
+    log_error "ensure_hc did not create bin/hc + bin/herdr-core symlinks"
+    rm -rf "${_tmp_dir}"
+    exit 1
+fi
+
+# 6b. Second ensure is idempotent (no re-download, still linked)
+if ensure_herdr "${_tmp_dir}" >/dev/null 2>&1 && ensure_hc "${_tmp_dir}" >/dev/null 2>&1; then
+    log_info "ensure_herdr/ensure_hc idempotent on second run"
+else
+    log_error "ensure_herdr/ensure_hc not idempotent"
+    rm -rf "${_tmp_dir}"
+    exit 1
+fi
+
+rm -rf "${_tmp_dir}"
+unset MINIONS_HOME
+
+echo ""
 echo "=== All install tests passed ==="
