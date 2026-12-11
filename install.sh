@@ -11,7 +11,7 @@
 #   1. Detects OS/arch
 #   2. Creates ~/.minions directory structure
 #   3. Checks/installs prerequisites (Node, uv)
-#   4. Vendors/installs: Hermes, Pi-Agent, OmniRoute, 9Router, Mnemon
+#   4. Vendors/installs: Hermes, Pi-Agent, Claude Code, OmniRoute, 9Router, Mnemon
 #   4. Copies config templates to standard locations with port interpolation
 #   5. Fixes macOS quarantine where needed
 #
