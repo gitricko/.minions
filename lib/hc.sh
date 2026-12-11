@@ -2,7 +2,7 @@
 # lib/hc.sh - hc (herd-core) installation (pinned release tarball, default-on)
 # Pinned via etc/deps.yaml -> etc/versions.env (HC_VERSION, HC_SHA256_*).
 # Tarballs live on releases.herdr.dev (no GitHub releases). The binary is
-# herdr-core, symlinked as both bin/herdr-core and bin/hc. Installs into
+# herdr-core, symlinked as bin/hc. Installs into
 # ${MINIONS_HOME}/lib/hc so uninstall --verify and status stay honest.
 
 # Source versions.env for single source of truth (set by install.sh)
@@ -64,11 +64,10 @@ install_hc() {
     return 0
 }
 
-# Symlink herdr-core + hc alias into bin/
+# Symlink hc into bin/
 # Usage: _hc_link <minions_home>
 _hc_link() {
     mkdir -p "$1/bin"
-    ln -sf "$1/lib/hc/herdr-core" "$1/bin/herdr-core"
     ln -sf "$1/lib/hc/herdr-core" "$1/bin/hc"
 }
 

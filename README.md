@@ -56,7 +56,7 @@
 - **Skills/Wikis** (Useful skills and llm-wiki)
 - **Tailscale** (default, userspace -- `ts` wrapper; opt-out with `--no-tailscale`)
 - **herdr** (herdr CLI 0.9.5 -- terminal agent runtime; opt-out with `--no-herdr`)
-- **hc** (herd-core 0.1.23 -- herdr's core engine, installed as `hc`/`herdr-core`; opt-out with `--no-hc`)
+- **hc** (herd-core 0.1.23 -- herdr's core engine, installed as `hc`; opt-out with `--no-hc`)
 
 ---
 

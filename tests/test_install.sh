@@ -280,11 +280,11 @@ else
 fi
 
 if ensure_hc "${_tmp_dir}" && [ -L "${_tmp_dir}/bin/hc" ] \
-   && [ -L "${_tmp_dir}/bin/herdr-core" ] \
+   && [ ! -e "${_tmp_dir}/bin/herdr-core" ] \
    && [ "$(readlink "${_tmp_dir}/bin/hc")" = "${_tmp_dir}/lib/hc/herdr-core" ]; then
-    log_info "ensure_hc symlinks bin/hc and bin/herdr-core -> lib/hc/herdr-core"
+    log_info "ensure_hc symlinks bin/hc -> lib/hc/herdr-core (single alias, no bin/herdr-core)"
 else
-    log_error "ensure_hc did not create bin/hc + bin/herdr-core symlinks"
+    log_error "ensure_hc did not create exactly the bin/hc symlink"
     rm -rf "${_tmp_dir}"
     exit 1
 fi

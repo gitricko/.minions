@@ -154,11 +154,24 @@ test_broken_symlink() {
 }
 
 # ── Test 6: Herdr section reports not-installed without severity change ────
+# Independent oracle: knowledge-complete fixture has baseline rc 0 / 'PASSED'
+# (no pre-existing warnings), so any severity the herdr section adds flips the
+# rc and the summary line — a wrong behavior to reject is 'WARNINGS -- 1
+# warning(s)' from a herdr _warn, not just any non-zero rc.
+knowledge_complete_fixture() {
+    local mh="$1"
+    mkdir -p "${mh}"
+    ln -s "${REPO_ROOT}/skills" "${mh}/skills"
+    ln -s "${REPO_ROOT}/wiki" "${mh}/wiki"
+    ln -s "${REPO_ROOT}/mnemon" "${mh}/mnemon"
+    ln -s "${REPO_ROOT}/memories" "${mh}/memories"
+}
+
 test_herdr_section_not_installed() {
     local tmp
     tmp="$(mktemp -d)"
     local mh="${tmp}/.minions"
-    mkdir -p "${mh}"
+    knowledge_complete_fixture "${mh}"
 
     local output
     output=$(run_self_check "${mh}" "herdr")
@@ -175,11 +188,78 @@ test_herdr_section_not_installed() {
     else
         bad "test_herdr_not_installed_skip" "expected herdr not-installed skip line. Output: $output"
     fi
-    # presence-only section must not change severity (missing knowledge => rc 1)
-    if [ $rc -eq 1 ]; then
+    # baseline rc 0 + PASSED: herdr absent must add no warning of its own
+    if [ $rc -eq 0 ] && echo "$output" | grep -q "PASSED" && ! echo "$output" | grep -q "WARNINGS"; then
         ok "test_herdr_section_no_extra_severity"
     else
-        bad "test_herdr_section_no_extra_severity" "expected exit 1, got $rc. Output: $output"
+        bad "test_herdr_section_no_extra_severity" "expected rc 0 + PASSED (no herdr warning), got rc $rc. Output: $output"
+    fi
+    rm -rf "$tmp"
+}
+
+# ── Test 7: half-installed (--no-hc / --no-herdr) must not claim the absent
+# half is installed ───────────────────────────────────────────────────────
+test_herdr_section_half_install() {
+    # hc only (install.sh --no-herdr): herdr must report not-installed, not ok
+    local tmp
+    tmp="$(mktemp -d)"
+    local mh="${tmp}/.minions"
+    knowledge_complete_fixture "${mh}"
+    mkdir -p "${mh}/bin"
+    printf '#!/bin/sh\necho "hc 0.1.23"\n' > "${mh}/bin/hc"
+    chmod +x "${mh}/bin/hc"
+
+    local output
+    output=$(run_self_check "${mh}" "half-hc")
+    local rc=$?
+
+    if echo "$output" | grep -q "(herdr not installed -- skip)"; then
+        ok "test_half_install_herdr_absent_skip"
+    else
+        bad "test_half_install_herdr_absent_skip" "expected herdr not-installed skip line. Output: $output"
+    fi
+    if ! echo "$output" | grep -q "✅ herdr"; then
+        ok "test_half_install_herdr_not_claimed_installed"
+    else
+        bad "test_half_install_herdr_not_claimed_installed" "herdr claimed installed while absent. Output: $output"
+    fi
+    if echo "$output" | grep -q "0.1.23"; then
+        ok "test_half_install_hc_reported"
+    else
+        bad "test_half_install_hc_reported" "hc version not reported. Output: $output"
+    fi
+    if [ $rc -eq 0 ] && ! echo "$output" | grep -q "WARNINGS"; then
+        ok "test_half_install_no_extra_severity"
+    else
+        bad "test_half_install_no_extra_severity" "expected rc 0, got $rc. Output: $output"
+    fi
+    rm -rf "$tmp"
+
+    # herdr only (install.sh --no-hc): hc must report not-installed, not ok
+    tmp="$(mktemp -d)"
+    mh="${tmp}/.minions"
+    knowledge_complete_fixture "${mh}"
+    mkdir -p "${mh}/bin"
+    printf '#!/bin/sh\necho "herdr 0.9.5"\n' > "${mh}/bin/herdr"
+    chmod +x "${mh}/bin/herdr"
+
+    output=$(run_self_check "${mh}" "half-herdr")
+    rc=$?
+
+    if echo "$output" | grep -q "(hc not installed -- skip)"; then
+        ok "test_half_install_hc_absent_skip"
+    else
+        bad "test_half_install_hc_absent_skip" "expected hc not-installed skip line. Output: $output"
+    fi
+    if ! echo "$output" | grep -q "✅ hc"; then
+        ok "test_half_install_hc_not_claimed_installed"
+    else
+        bad "test_half_install_hc_not_claimed_installed" "hc claimed installed while absent. Output: $output"
+    fi
+    if [ $rc -eq 0 ] && ! echo "$output" | grep -q "WARNINGS"; then
+        ok "test_half_install_herdr_only_no_extra_severity"
+    else
+        bad "test_half_install_herdr_only_no_extra_severity" "expected rc 0, got $rc. Output: $output"
     fi
     rm -rf "$tmp"
 }
@@ -196,6 +276,7 @@ test_mixed_mode
 test_missing_knowledge
 test_broken_symlink
 test_herdr_section_not_installed
+test_herdr_section_half_install
 
 echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"

@@ -489,6 +489,11 @@ _status_probe_herdr() {
             STATUS_HERDR="not_installed"
             DETAIL_HERDR="not installed (install with install.sh)"
             ;;
+        "unknown"* )
+            # binary present but no usable version output (broken/corrupt/hung) — warn like pi/hermes
+            STATUS_HERDR="warn"
+            DETAIL_HERDR="${_shd_ver}"
+            ;;
         *)
             STATUS_HERDR="ok"
             DETAIL_HERDR="${_shd_ver}"
@@ -505,6 +510,11 @@ _status_probe_hc() {
         "not installed"* )
             STATUS_HC="not_installed"
             DETAIL_HC="not installed (install with install.sh)"
+            ;;
+        "unknown"* )
+            # binary present but no usable version output (broken/corrupt/hung) — warn like pi/hermes
+            STATUS_HC="warn"
+            DETAIL_HC="${_shc_ver}"
             ;;
         *)
             STATUS_HC="ok"

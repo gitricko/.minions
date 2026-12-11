@@ -291,22 +291,31 @@ test_herdr_hc_rows() {
   local tmp; tmp=$(mktemp -d -t status-XXXXXX)
   local mh="$tmp/.minions"; mkdir -p "$mh/var/run" "$mh/etc" "$mh/bin"
   touch "$mh/var/run/ready"
-  local out
-  out=$(HOME="$tmp/home" MINIONS_HOME="$mh" bash "${REPO_ROOT}/status.sh" 2>&1) || true
-  if echo "$out" | grep -q "herdr"; then
+  local out rc
+  out=$(HOME="$tmp/home" MINIONS_HOME="$mh" bash "${REPO_ROOT}/status.sh" 2>&1); rc=$?
+  # Row-scoped: the herdr row itself must carry the not-installed detail with the
+  # '—' (not_installed) icon — a bare grep for 'not installed' would match the
+  # pi/hermes/mnemon rows regardless of what herdr/hc say.
+  if echo "$out" | grep -Eq '^  herdr[[:space:]]+CLI[[:space:]]+— not installed'; then
     ok "test_herdr_row_present"
   else
-    bad "test_herdr_row_present" "herdr row missing: $out"
+    bad "test_herdr_row_present" "herdr row missing/not_installed: $out"
   fi
-  if echo "$out" | grep -Eq '^  hc[[:space:]]'; then
+  if echo "$out" | grep -Eq '^  hc[[:space:]]+CLI[[:space:]]+— not installed'; then
     ok "test_hc_row_present"
   else
-    bad "test_hc_row_present" "hc row missing: $out"
+    bad "test_hc_row_present" "hc row missing/not_installed: $out"
   fi
-  if echo "$out" | grep -q "not installed"; then
-    ok "test_herdr_hc_not_installed"
+  # Exit-code oracle (rc was previously discarded with || true): status.sh exit
+  # must equal the worst severity actually rendered in the report (critical=2,
+  # warn=1, else 0). Environment-independent: derives expected rc from output.
+  local expected_rc=0
+  if echo "$out" | grep -q '❌'; then expected_rc=2
+  elif echo "$out" | grep -q '⚠️'; then expected_rc=1; fi
+  if [ "$rc" -eq "$expected_rc" ]; then
+    ok "test_herdr_hc_exit_code"
   else
-    bad "test_herdr_hc_not_installed" "expected not-installed detail: $out"
+    bad "test_herdr_hc_exit_code" "expected rc $expected_rc (from rendered severities), got $rc. Output: $out"
   fi
   rm -rf "$tmp"
 }
