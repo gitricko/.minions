@@ -32,6 +32,13 @@ dependencies:
     channel: latest
     sha_source: none
 
+  - name: CLAUDECODE
+    version: "2.1.341"
+    source_type: npm
+    package: "@anthropic-ai/claude-code"
+    channel: latest
+    sha_source: none
+
   - name: OMNIROUTE
     version: "3.8.55"
     source_type: npm
