@@ -365,6 +365,25 @@ mkdir -p "${CLI_LOGS}"
         exit 1
     fi
 
+    # enable-fm: installer appends exactly one source line per shell rc and
+    # never touches the installer-managed block (acceptance for enable-fm)
+    for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+        [ -f "${rc}" ] || continue
+        _efm_n=$(grep -c "etc/enable-fm.sh" "${rc}" || true)
+        if [ "${_efm_n}" = "1" ]; then
+            log_info "${rc} has exactly one enable-fm source line"
+        else
+            log_error "${rc} has ${_efm_n} enable-fm source lines (want exactly 1)"
+            exit 1
+        fi
+        if grep -q "# .minions - added by installer" "${rc}"; then
+            log_info "${rc} installer block intact"
+        else
+            log_error "${rc} installer block missing"
+            exit 1
+        fi
+    done
+
     log_info "All CLI integration tests passed (Real install mode)"
 fi
 
