@@ -25,7 +25,8 @@ enable-fm() {
         return 1
     fi
 
-    git clone "${ENABLE_FM_REPO:-https://github.com/gitricko/firstmate-codespace}" "${_efm_target}" || return 1
+    # --depth 1: tip of the default branch only, no history (fast clone)
+    git clone --depth 1 "${ENABLE_FM_REPO:-https://github.com/gitricko/firstmate-codespace}" "${_efm_target}" || return 1
     cd "${_efm_target}" || return 1
 }
 
