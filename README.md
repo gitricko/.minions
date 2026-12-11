@@ -14,13 +14,15 @@
 [![Shell](https://img.shields.io/badge/shell-bash-1f425f.svg)](./install.sh)
 [![Platform](https://img.shields.io/badge/platform-linux_(x86__64%2Farm64)-brightgreen.svg)](#requirements)
 [![Hermes Agent](https://img.shields.io/badge/Hermes%20Agent-0.23.6-purple?logo=github)](https://github.com/NousResearch/hermes-agent)
-[![PI Agent](https://img.shields.io/badge/PI%20Agent-1.9.0-brown?logo=github)](https://pi.dev)
+[![PI Agent](https://img.shields.io/badge/PI%20Agent-1.9.1-brown?logo=github)](https://pi.dev)
 [![OmniRoute](https://img.shields.io/badge/OmniRoute-3.8.55-orange?logo=npm)](https://www.npmjs.com/package/omniroute)
-[![9Router](https://img.shields.io/badge/9Router-0.5.131-green?logo=npm)](https://www.npmjs.com/package/9router)
-[![Ollama](https://img.shields.io/badge/Ollama-0.40.21-yellow?logo=ollama)](https://github.com/ollama/ollama)
+[![9Router](https://img.shields.io/badge/9Router-0.6.1-green?logo=npm)](https://www.npmjs.com/package/9router)
+[![Ollama](https://img.shields.io/badge/Ollama-0.40.22-yellow?logo=ollama)](https://github.com/ollama/ollama)
 [![Mnemon](https://img.shields.io/badge/Mnemon-0.2.15-pink?logo=github)](https://github.com/mnemon-dev/mnemon)
 [![Node.js](https://img.shields.io/badge/Node.js-26.15.0-brightgreen?logo=node.js)](https://nodejs.org)
-[![uv](https://img.shields.io/badge/uv-0.13.13-blue?logo=astral)](https://github.com/astral-sh/uv)
+[![uv](https://img.shields.io/badge/uv-0.13.14-blue?logo=astral)](https://github.com/astral-sh/uv)
+[![herdr](https://img.shields.io/badge/herdr-0.9.5-red?logo=github)](https://github.com/herdrdev/herdr)
+[![hc](https://img.shields.io/badge/hc-0.1.23-teal?logo=github)](https://github.com/herdrdev/herdr-core)
 
 <a href="https://github.com/gitricko/.minions/actions/workflows/ci.yml">
     <img src="https://github.com/gitricko/.minions/actions/workflows/ci.yml/badge.svg" alt="Latest CI Status">
@@ -53,6 +55,8 @@
 - **Mnemon** (memory layer)
 - **Skills/Wikis** (Useful skills and llm-wiki)
 - **Tailscale** (default, userspace -- `ts` wrapper; opt-out with `--no-tailscale`)
+- **herdr** (herdr CLI 0.9.5 -- terminal agent runtime; opt-out with `--no-herdr`)
+- **hc** (herd-core 0.1.23 -- herdr's core engine, installed as `hc`; opt-out with `--no-hc`)
 
 ---
 
@@ -145,6 +149,7 @@ export NINEROUTER_PORT=7353
 ~/.minions/boot.sh --doctor   # attempt repair
 ~/.minions/status.sh          # health + readiness checks
 ~/.minions/stop.sh            # stop running services
+enable-fm                     # first run: clone firstmate-codespace into ~/.firstmate; later runs: cd there (alias: fm)
 ```
 
 ---

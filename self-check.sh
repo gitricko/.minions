@@ -245,6 +245,50 @@ else
   echo "   (skipped)"
 fi
 
+# ── 3c. Herdr (herdr CLI + hc, skip if not installed -- not a warning) ─────
+section "Herdr"
+
+if ! should_skip "herdr"; then
+  _hd_bin=""
+  if [ -x "${MINIONS_HOME}/bin/herdr" ]; then _hd_bin="${MINIONS_HOME}/bin/herdr"
+  elif command -v herdr >/dev/null 2>&1; then _hd_bin="$(command -v herdr)"
+  fi
+  _hc_bin=""
+  if [ -x "${MINIONS_HOME}/bin/hc" ]; then _hc_bin="${MINIONS_HOME}/bin/hc"
+  elif command -v hc >/dev/null 2>&1; then _hc_bin="$(command -v hc)"
+  fi
+  if [ -z "${_hd_bin}" ] && [ -z "${_hc_bin}" ]; then
+    echo "   (not installed -- skip, install with: ~/.minions/install.sh  [default]  or  ~/.minions/install.sh --no-herdr / --no-hc to skip)"
+    json_add "herdr:installed" "ok" "not installed -- skip" "{}"
+  else
+    set +e
+    _hd_ver=""
+    if [ -n "${_hd_bin}" ]; then _hd_ver=$("${_hd_bin}" --version 2>&1 | head -1); fi
+    _hc_ver=""
+    if [ -n "${_hc_bin}" ]; then _hc_ver=$("${_hc_bin}" --version 2>&1 | head -1); fi
+    set -e
+    # Gate each row on its own binary: --no-herdr / --no-hc leaves one half absent,
+    # and the absent half must report not-installed, never "installed".
+    if [ -n "${_hd_bin}" ]; then
+      if [ -n "${_hd_ver}" ]; then _ok "herdr" "${_hd_ver}"; json_add "herdr:cli" "ok" "${_hd_ver}" "{}"
+      else _ok "herdr" "installed"; json_add "herdr:cli" "ok" "installed" "{}"; fi
+    else
+      echo "   (herdr not installed -- skip)"
+      json_add "herdr:cli" "ok" "not installed -- skip" "{}"
+    fi
+    if [ -n "${_hc_bin}" ]; then
+      if [ -n "${_hc_ver}" ]; then _ok "hc" "${_hc_ver}"; json_add "hc:cli" "ok" "${_hc_ver}" "{}"
+      else _ok "hc" "installed"; json_add "hc:cli" "ok" "installed" "{}"; fi
+    else
+      echo "   (hc not installed -- skip)"
+      json_add "hc:cli" "ok" "not installed -- skip" "{}"
+    fi
+  fi
+  unset _hd_bin _hc_bin _hd_ver _hc_ver
+else
+  echo "   (skipped)"
+fi
+
 # ── 4. Ollama (mnemon embeddings) ────────────────────────────────────────
 section "Ollama"
 

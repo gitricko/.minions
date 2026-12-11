@@ -105,6 +105,8 @@ INSTALL_NINEROUTER=1
 INSTALL_PI=1
 INSTALL_OLLAMA=1
 INSTALL_TAILSCALE=1
+INSTALL_HERDR=1
+INSTALL_HC=1
 TAILSCALE_MODE="userspace"
 # Tracks whether a tailscale flag was explicitly passed this run
 _TAILSCALE_FLAG=0
@@ -136,6 +138,14 @@ while [ $# -gt 0 ]; do
             INSTALL_OLLAMA=0
             shift
             ;;
+        --no-herdr)
+            INSTALL_HERDR=0
+            shift
+            ;;
+        --no-hc)
+            INSTALL_HC=0
+            shift
+            ;;
         --no-tailscale)
             INSTALL_TAILSCALE=0
             _TAILSCALE_FLAG=1
@@ -154,11 +164,13 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h|--help)
-            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root]"
+            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root] [--no-herdr] [--no-hc]"
             echo ""
             echo "  --no-tailscale    Skip Tailscale (default: installed, userspace)"
             echo "  --tailscale       Install Tailscale (userspace, no sudo) [default]"
             echo "  --tailscale-root  Install Tailscale and defer to systemd (requires root)"
+            echo "  --no-herdr        Skip herdr CLI (default: installed)"
+            echo "  --no-hc           Skip hc / herd-core (default: installed)"
             echo ""
             echo "Environment variables (set before running):"
             echo "  OMNIROUTE_PORT=20128  (default)"
@@ -263,6 +275,7 @@ if [ -f "${SCRIPT_DIR}/etc/versions.env" ]; then
     cp -f "${SCRIPT_DIR}/etc/versions.env" "${MINIONS_HOME}/etc/versions.env"
     log_info "Copied generated versions.env to ${MINIONS_HOME}/etc/"
 fi
+cp -f "${SCRIPT_DIR}/etc/enable-fm.sh" "${MINIONS_HOME}/etc/enable-fm.sh"
 
 # (Legacy etc/mnemon-seed-*.json removed in Phase A — canonical seed is mnemon/seed.json)
 
@@ -287,6 +300,10 @@ fi
 . "${MINIONS_HOME}/lib/ollama.sh"
 # shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/tailscale.sh"
+# shellcheck disable=SC1091
+. "${MINIONS_HOME}/lib/herdr.sh"
+# shellcheck disable=SC1091
+. "${MINIONS_HOME}/lib/hc.sh"
 # shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/pi-settings.sh"
 
@@ -355,6 +372,22 @@ if [ "${INSTALL_TAILSCALE}" -eq 1 ]; then
     # Non-fatal: opt-in feature, fail open so base install still succeeds
     if ! ensure_tailscale "${MINIONS_HOME}"; then
         log_warn "Tailscale install failed (mode=${TAILSCALE_MODE}) — continuing without it"
+    fi
+fi
+
+if [ "${INSTALL_HERDR}" -eq 1 ]; then
+    log_info "Installing herdr..."
+    # Non-fatal: opt-out component, fail open so base install still succeeds
+    if ! ensure_herdr "${MINIONS_HOME}"; then
+        log_warn "herdr install failed — continuing without it"
+    fi
+fi
+
+if [ "${INSTALL_HC}" -eq 1 ]; then
+    log_info "Installing hc (herd-core)..."
+    # Non-fatal: opt-out component, fail open so base install still succeeds
+    if ! ensure_hc "${MINIONS_HOME}"; then
+        log_warn "hc install failed — continuing without it"
     fi
 fi
 
@@ -598,6 +631,21 @@ for rc in "${HOME}/.bashrc" "${HOME}/.zshrc" "${HOME}/.profile"; do
     fi
 done
 
+# enable-fm shell command: one guarded source line per rc (bash + zsh),
+# appended at most once so re-running the installer never duplicates it.
+# Deliberately separate from, and never touching, the installer block above.
+# shellcheck disable=SC2016  # ${HOME} must expand at rc-source time, not here
+ENABLE_FM_SNIPPET='
+# user-added shell alias block (not the .minions installer block above)
+if [ -f "${HOME}/.minions/etc/enable-fm.sh" ]; then . "${HOME}/.minions/etc/enable-fm.sh"; fi
+'
+for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+    if [ -f "${rc}" ] && ! grep -q "etc/enable-fm.sh" "${rc}"; then
+        log_info "Adding enable-fm source line to ${rc}"
+        printf '%s\n' "${ENABLE_FM_SNIPPET}" >> "${rc}"
+    fi
+done
+
 # Step 8: Print summary
 echo ""
 log_info "Installation complete!"
@@ -615,6 +663,12 @@ if [ "${INSTALL_OLLAMA}" -eq 1 ]; then
     echo "    - Ollama:      ${MINIONS_HOME}/bin/ollama (version ${OLLAMA_VERSION:-unknown})"
 fi
 echo "    - Mnemon:      ${MINIONS_HOME}/bin/mnemon (if available)"
+if [ "${INSTALL_HERDR}" -eq 1 ]; then
+    echo "    - herdr:       ${MINIONS_HOME}/bin/herdr (version ${HERDR_VERSION:-unknown})"
+fi
+if [ "${INSTALL_HC}" -eq 1 ]; then
+    echo "    - hc:          ${MINIONS_HOME}/bin/hc (version ${HC_VERSION:-unknown})"
+fi
 echo ""
 echo "  Next step: run '${MINIONS_HOME}/boot.sh' to start the stack"
 echo "  To remove: run '${MINIONS_HOME}/uninstall.sh --force' (or add --keep-config to preserve data)"

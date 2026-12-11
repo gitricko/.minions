@@ -14,6 +14,7 @@
 #   tailscale           → 0 when neither bin present (not installed)
 #                       → warn (1) when installed but not running (needs ts up)
 #                       → 0 when status ok / daemon running (incl. Logged out. == reachable)
+#   herdr, hc           → 0 when binary absent (not installed)
 #   READY marker        → critical (2) when missing (boot incomplete)
 # status_exit_code returns max severity (2 > 1 > 0).
 #
@@ -198,6 +199,8 @@ STATUS_PI=""
 STATUS_HERMES=""
 STATUS_MNEMON=""
 STATUS_TAILSCALE=""
+STATUS_HERDR=""
+STATUS_HC=""
 STATUS_READY=""
 VERSION_OMNIROUTE=""
 VERSION_9ROUTER=""
@@ -206,6 +209,8 @@ VERSION_PI=""
 VERSION_HERMES=""
 VERSION_MNEMON=""
 VERSION_TAILSCALE=""
+VERSION_HERDR=""
+VERSION_HC=""
 DETAIL_OMNIROUTE=""
 DETAIL_9ROUTER=""
 DETAIL_OLLAMA=""
@@ -213,6 +218,8 @@ DETAIL_PI=""
 DETAIL_HERMES=""
 DETAIL_MNEMON=""
 DETAIL_TAILSCALE=""
+DETAIL_HERDR=""
+DETAIL_HC=""
 DETAIL_READY=""
 STATUS_EXIT_CODE=0
 
@@ -474,6 +481,50 @@ _status_probe_tailscale() {
     return 0
 }
 
+_status_probe_herdr() {
+    _shd_ver=""; _shd_ver=$(_status_cli_version "herdr" "HERDR_VERSION" 2>/dev/null || true)
+    VERSION_HERDR="${_shd_ver}"
+    case "${_shd_ver}" in
+        "not installed"* )
+            STATUS_HERDR="not_installed"
+            DETAIL_HERDR="not installed (install with install.sh)"
+            ;;
+        "unknown"* )
+            # binary present but no usable version output (broken/corrupt/hung) — warn like pi/hermes
+            STATUS_HERDR="warn"
+            DETAIL_HERDR="${_shd_ver}"
+            ;;
+        *)
+            STATUS_HERDR="ok"
+            DETAIL_HERDR="${_shd_ver}"
+            ;;
+    esac
+    unset _shd_ver
+    return 0
+}
+
+_status_probe_hc() {
+    _shc_ver=""; _shc_ver=$(_status_cli_version "hc" "HC_VERSION" 2>/dev/null || true)
+    VERSION_HC="${_shc_ver}"
+    case "${_shc_ver}" in
+        "not installed"* )
+            STATUS_HC="not_installed"
+            DETAIL_HC="not installed (install with install.sh)"
+            ;;
+        "unknown"* )
+            # binary present but no usable version output (broken/corrupt/hung) — warn like pi/hermes
+            STATUS_HC="warn"
+            DETAIL_HC="${_shc_ver}"
+            ;;
+        *)
+            STATUS_HC="ok"
+            DETAIL_HC="${_shc_ver}"
+            ;;
+    esac
+    unset _shc_ver
+    return 0
+}
+
 _status_probe_ready() {
     if [ -f "${MINIONS_HOME:-${HOME}/.minions}/var/run/ready" ]; then
         STATUS_READY="ok"
@@ -496,10 +547,12 @@ status_collect() {
     _status_probe_hermes || true
     _status_probe_mnemon || true
     _status_probe_tailscale || true
+    _status_probe_herdr || true
+    _status_probe_hc || true
     _status_probe_ready || true
     # Max severity: critical(2) > warn(1) > ok/not_installed(0)
     STATUS_EXIT_CODE=0
-    for _sce_s in "${STATUS_OMNIROUTE}" "${STATUS_9ROUTER}" "${STATUS_OLLAMA}" "${STATUS_PI}" "${STATUS_HERMES}" "${STATUS_MNEMON}" "${STATUS_TAILSCALE}" "${STATUS_READY}"; do
+    for _sce_s in "${STATUS_OMNIROUTE}" "${STATUS_9ROUTER}" "${STATUS_OLLAMA}" "${STATUS_PI}" "${STATUS_HERMES}" "${STATUS_MNEMON}" "${STATUS_TAILSCALE}" "${STATUS_HERDR}" "${STATUS_HC}" "${STATUS_READY}"; do
         case "${_sce_s}" in
             critical) STATUS_EXIT_CODE=2; break ;;
             warn) STATUS_EXIT_CODE=1 ;;
@@ -559,6 +612,8 @@ status_render_human() {
     _status_human_row "hermes" "CLI" "${STATUS_HERMES}" "${DETAIL_HERMES}"
     _status_human_row "mnemon" "memory layer" "${STATUS_MNEMON}" "${DETAIL_MNEMON}"
     _status_human_row "tailscale" "(opt-in)" "${STATUS_TAILSCALE}" "${DETAIL_TAILSCALE}"
+    _status_human_row "herdr" "CLI" "${STATUS_HERDR}" "${DETAIL_HERDR}"
+    _status_human_row "hc" "CLI" "${STATUS_HC}" "${DETAIL_HC}"
     echo ""
     if [ "${STATUS_READY}" = "ok" ]; then
         echo "  READY ✅"

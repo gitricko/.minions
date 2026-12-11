@@ -495,7 +495,26 @@ jobs:
               cat "${CI_LOGS_DIR}/standalone_piped_test.log"
               exit 1
           fi
-          rm -rf "${STANDALONE_HOME2}"
+          # .hermes writers (uv/hermes bootstrap) can still be flushing files
+          # right after the install exits; a plain rm -rf then dies with
+          # "Directory not empty" (flaky on main too). Kill anything whose
+          # environment still points at the standalone home, retry the
+          # removal, and only fail if the tree survives all attempts.
+          _clean_ok=""
+          for _try in 1 2 3 4 5 6 7 8 9 10; do
+              if rm -rf "${STANDALONE_HOME2}" 2>/dev/null; then _clean_ok=1; break; fi
+              for _pid in /proc/[0-9]*; do
+                  if grep -qz "${STANDALONE_HOME2}" "${_pid}/environ" 2>/dev/null; then
+                      kill -9 "${_pid##*/}" 2>/dev/null || true
+                  fi
+              done
+              sleep 3
+          done
+          if [ -z "${_clean_ok}" ]; then
+              echo "FAIL: could not remove ${STANDALONE_HOME2} (a writer survived)"
+              ls -la "${STANDALONE_HOME2}" 2>/dev/null || true
+              exit 1
+          fi
 
           # Now run CLI integration test using the same HOME
           export PATH="${HOME}/.minions/bin:${PATH}"
