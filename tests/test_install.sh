@@ -146,12 +146,28 @@ if [ "${CI_REAL_INSTALL:-0}" -eq 1 ]; then
     echo "=== Test 4: Real install (CI_REAL_INSTALL=1) ==="
 
     echo "Running real install (this downloads packages)..."
-    if sh "${PROJECT_ROOT}/install.sh"; then
+    _install_log=$(mktemp)
+    if sh "${PROJECT_ROOT}/install.sh" >"${_install_log}" 2>&1; then
+        cat "${_install_log}"
         log_info "install.sh completed without errors"
     else
+        cat "${_install_log}"
         log_error "install.sh failed during real install"
+        rm -f "${_install_log}"
         exit 1
     fi
+
+    # Summary block must list the new opt-out components with their versions
+    for _row in herdr hc; do
+        if grep -E "^[[:space:]]+- ${_row}:[[:space:]]+.*\(version [0-9]" "${_install_log}" >/dev/null; then
+            log_info "install summary lists ${_row} with version"
+        else
+            log_error "install summary missing ${_row} row"
+            rm -f "${_install_log}"
+            exit 1
+        fi
+    done
+    rm -f "${_install_log}"
 
     # Verify binaries exist in fixed install location
     for bin in omniroute 9router pi; do

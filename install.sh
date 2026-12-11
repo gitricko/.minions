@@ -647,6 +647,12 @@ if [ "${INSTALL_OLLAMA}" -eq 1 ]; then
     echo "    - Ollama:      ${MINIONS_HOME}/bin/ollama (version ${OLLAMA_VERSION:-unknown})"
 fi
 echo "    - Mnemon:      ${MINIONS_HOME}/bin/mnemon (if available)"
+if [ "${INSTALL_HERDR}" -eq 1 ]; then
+    echo "    - herdr:       ${MINIONS_HOME}/bin/herdr (version ${HERDR_VERSION:-unknown})"
+fi
+if [ "${INSTALL_HC}" -eq 1 ]; then
+    echo "    - hc:          ${MINIONS_HOME}/bin/hc (version ${HC_VERSION:-unknown})"
+fi
 echo ""
 echo "  Next step: run '${MINIONS_HOME}/boot.sh' to start the stack"
 echo "  To remove: run '${MINIONS_HOME}/uninstall.sh --force' (or add --keep-config to preserve data)"
