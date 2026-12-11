@@ -275,6 +275,7 @@ if [ -f "${SCRIPT_DIR}/etc/versions.env" ]; then
     cp -f "${SCRIPT_DIR}/etc/versions.env" "${MINIONS_HOME}/etc/versions.env"
     log_info "Copied generated versions.env to ${MINIONS_HOME}/etc/"
 fi
+cp -f "${SCRIPT_DIR}/etc/enable-fm.sh" "${MINIONS_HOME}/etc/enable-fm.sh"
 
 # (Legacy etc/mnemon-seed-*.json removed in Phase A — canonical seed is mnemon/seed.json)
 
@@ -627,6 +628,21 @@ for rc in "${HOME}/.bashrc" "${HOME}/.zshrc" "${HOME}/.profile"; do
     if [ -f "${rc}" ] && ! grep -q "MINIONS_HOME" "${rc}"; then
         log_info "Adding MINIONS_HOME to ${rc}"
         printf '%s\n' "${PATH_SNIPPET}" >> "${rc}"
+    fi
+done
+
+# enable-fm shell command: one guarded source line per rc (bash + zsh),
+# appended at most once so re-running the installer never duplicates it.
+# Deliberately separate from, and never touching, the installer block above.
+# shellcheck disable=SC2016  # ${HOME} must expand at rc-source time, not here
+ENABLE_FM_SNIPPET='
+# user-added shell alias block (not the .minions installer block above)
+if [ -f "${HOME}/.minions/etc/enable-fm.sh" ]; then . "${HOME}/.minions/etc/enable-fm.sh"; fi
+'
+for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+    if [ -f "${rc}" ] && ! grep -q "etc/enable-fm.sh" "${rc}"; then
+        log_info "Adding enable-fm source line to ${rc}"
+        printf '%s\n' "${ENABLE_FM_SNIPPET}" >> "${rc}"
     fi
 done
 

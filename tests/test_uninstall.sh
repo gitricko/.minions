@@ -102,9 +102,11 @@ export MINIONS_HOME=/custom
 # .minions - added by installer
 export MINIONS_HOME="${HOME}/.minions"
 export PATH="${MINIONS_HOME}/bin:${PATH}"
+# user-added shell alias block (not the .minions installer block above)
+if [ -f "${HOME}/.minions/etc/enable-fm.sh" ]; then . "${HOME}/.minions/etc/enable-fm.sh"; fi
 RC
   HOME="$tmp" MINIONS_HOME="$tmp/.minions" bash "$SCRIPT" --force >"$tmp/out" 2>&1 || true
-  if grep -q "MINIONS_HOME=/custom" "$tmp/.bashrc" && ! grep -q "added by installer" "$tmp/.bashrc"; then ok "rc exact block removed, custom kept"; else bad "rc cleanup" "$(cat "$tmp/.bashrc" 2>/dev/null | head -c 600)"; fi
+  if grep -q "MINIONS_HOME=/custom" "$tmp/.bashrc" && ! grep -q "added by installer" "$tmp/.bashrc" && ! grep -q "enable-fm" "$tmp/.bashrc"; then ok "rc exact block removed, custom kept, enable-fm line cleaned"; else bad "rc cleanup" "$(cat "$tmp/.bashrc" 2>/dev/null | head -c 600)"; fi
   rm -rf "$tmp"
 }
 

@@ -493,6 +493,12 @@ if [ "$DO_DELETE" = "1" ] && [ "$KEEP_CONFIG" = "0" ]; then
           if ($0 ~ /^export (MINIONS_HOME|PATH)=/) { if (++n >= 2) { in_block=0; n=0 } next }
           in_block=0; n=0
         }
+        /user-added shell alias block/ { in_fm=1; next }
+        in_fm {
+          # drop the enable-fm source line that follows the marker comment
+          if ($0 ~ /etc\/enable-fm\.sh/) { in_fm=0; next }
+          in_fm=0
+        }
         { print }
       ' "$rc" > "$tmpf" 2>/dev/null
       if [ -s "$tmpf" ] || [ ! -s "$rc" ]; then
