@@ -403,6 +403,7 @@ printf '%s' "${_efm_out}" | grep -q "enable-fm" || _efm_fail "7f alias fm missin
 log_info "7f alias fm defined; sourcing twice is idempotent"
 
 # 7g. Interactive bash through the exact rc line the installer appends
+[ -d "${_efm_root}/repo.git" ] || git clone -q --bare "${_efm_root}/src" "${_efm_root}/repo.git"
 _efm_h5="${_efm_root}/home5"; mkdir -p "${_efm_h5}/.minions/etc"
 cp "${_efm_src}" "${_efm_h5}/.minions/etc/enable-fm.sh"
 printf '%s\n' '# user-added shell alias block (not the .minions installer block above)' \
