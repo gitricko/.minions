@@ -21,7 +21,7 @@
 [![Ollama](https://img.shields.io/badge/Ollama-0.40.22-yellow?logo=ollama)](https://github.com/ollama/ollama)
 [![Mnemon](https://img.shields.io/badge/Mnemon-0.2.15-pink?logo=github)](https://github.com/mnemon-dev/mnemon)
 [![Node.js](https://img.shields.io/badge/Node.js-26.15.0-brightgreen?logo=node.js)](https://nodejs.org)
-[![uv](https://img.shields.io/badge/uv-0.13.14-blue?logo=astral)](https://github.com/astral-sh/uv)
+[![uv](https://img.shields.io/badge/uv-0.13.15-blue?logo=astral)](https://github.com/astral-sh/uv)
 [![herdr](https://img.shields.io/badge/herdr-0.9.5-red?logo=github)](https://github.com/herdrdev/herdr)
 [![hc](https://img.shields.io/badge/hc-0.1.23-teal?logo=github)](https://github.com/herdrdev/herdr-core)
 
