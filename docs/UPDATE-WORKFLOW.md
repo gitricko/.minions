@@ -28,7 +28,7 @@ Run `scripts/admin-update.sh` when:
 
 ## Key constraints
 
-- **Never edit `.github/workflows/` directly** — CI updates propagate through `.node-version`, not hand-edits
+- **Prefer not editing `.github/workflows/` by hand** — many CI changes flow from `.node-version`/deps sync; **required CI fixes** (disk space, broken steps) may edit workflows with clear PR justification
 - **`admin-update.sh` is the only path** that touches `deps.yaml` → `versions.env` → `README.md` in one atomic flow
 - **No `--yes` flag** — the script requires explicit gate decisions for any `ask-user` findings
 - **Commit all three files** (`deps.yaml`, `versions.env`, `README.md`) in the same commit so the sync is verifiable

@@ -7,13 +7,13 @@ The branch name should reflect the task, e.g. `fm/claude-cli-deps`.
 
 ### Before making changes
 
-1. **Check inbox** — list `/home/codespace/.firstmate/state/claude-cli-deps.inbox/*.msg` and act on each in numeric order, then move to `handled/`
+1. **Check inbox** — list `/home/codespace/.firstmate/state/<task-name>.inbox/*.msg` and act on each in numeric order, then move to `handled/`
 2. **Run `no-mistakes doctor`** — ensure the repo is initialized and the daemon is healthy
 3. **Accept the brief** — the `## Captain's intent` subsection defines the work; preserve those exact words when passing `--intent` to no-mistakes
 
 ### Making changes
 
-- **Edit inside the worktree only** — keep all proofs/scratch output under `/home/codespace/.firstmate/data/claude-cli-deps/` or a temporary directory
+- **Edit inside the worktree only** — keep all proofs/scratch output under `/home/codespace/.firstmate/data/<task-name>/` or a temporary directory
 - **Never push to `main`** — always commit to your feature branch
 - **Use `git -c commit.gpgsign=false`** to avoid GPG signing errors (the signing agent is separate from the workflow)
 - **`bash -n` + `shellcheck` on every edited script** — syntax and lint must pass before committing
@@ -30,7 +30,7 @@ The branch name should reflect the task, e.g. `fm/claude-cli-deps`.
 
 ### Before reporting done
 
-- **`done:` line** in `/home/codespace/.firstmate/state/claude-cli-deps.status` — format: `done [at=<epoch>]: {summary}`
+- **`done:` line** in `/home/codespace/.firstmate/state/<task-name>.status` — format: `done [at=<epoch>]: {summary}`
 - PR must be non-draft: `gh-axi pr view <number>` must print `draft: no`
 - If draft, mark ready: `gh-axi pr ready <number>`
 - After `no-mistakes` reports CI green, read the PR back and confirm it is not a draft
@@ -49,7 +49,7 @@ The branch name should reflect the task, e.g. `fm/claude-cli-deps`.
 - `no-mistakes axi status` — pipeline state + branch sync
 - `no-mistakes axi retry --run <id>` — continues a parked run from the preserved head
 - Inbox messages: `find /home/codespace/.firstmate/state/claude-cli-deps.inbox -maxdepth 1 -name '*.msg' | sort -V`
-- Always append status via: `echo "{state} [at=<epoch>]: {one short line}" >> '/home/codespace/.firstmate/state/claude-cli-deps.status'`
+- Always append status via: `echo "{state} [at=<epoch>]: {one short line}" >> '/home/codespace/.firstmate/state/<task-name>.status'`
 
 ## Common Pitfalls
 
@@ -57,10 +57,10 @@ The branch name should reflect the task, e.g. `fm/claude-cli-deps`.
 - Forgetting `bash -n` on edited scripts → CI lint failure
 - Passing `--yes` to no-mistakes → auto-resolves gates, violates fleet rule
 - Merging to `main` directly — always use a feature branch + PR
-- Editing `.github/workflows/` directly — propagate CI changes through `.node-version` instead
+- Editing `.github/workflows/` directly is usually discouraged; prefer `.node-version`/deps flow, but required CI fixes (e.g. disk space) may edit workflows with justification
 
 ## Who to Contact
 
-- Inbox messages from `/home/codespace/.firstmate/state/claude-cli-deps.inbox/` — act in numeric order
+- Inbox messages from `/home/codespace/.firstmate/state/<task-name>.inbox/` — act in numeric order
 - `no-mistakes` daemon errors → check socket connection, then `no-mistakes doctor`
 - PR review blocks → `gh-axi pr view <number>` to inspect, `gh-axi pr ready <number>` to unblock
