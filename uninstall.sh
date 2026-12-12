@@ -138,7 +138,7 @@ if [ "$VERIFY" = "0" ] && [ "$DRY_RUN" = "0" ]; then
 fi
 
 # Lists
-DATA_DIRS=("$HOME/.hermes" "$HOME/.pi" "$HOME/.omniroute" "$HOME/.9router" "$HOME/.mnemon" "$HOME/.ollama")
+DATA_DIRS=("$HOME/.hermes" "$HOME/.pi" "$HOME/.claude" "$HOME/.omniroute" "$HOME/.9router" "$HOME/.mnemon" "$HOME/.ollama")
 RC_FILES=("$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile")
 
 is_safe_target() {
@@ -325,7 +325,7 @@ if [ "$FORCE" = "0" ] && [ "$DO_DELETE" = "1" ]; then
     for d in "${DATA_DIRS[@]}"; do prompt_list="$prompt_list, $d"; done
     prompt_list="$prompt_list, rc MINIONS_HOME blocks"
   else
-    prompt_list="$prompt_list (keeping ~/.hermes, ~/.pi, ~/.omniroute, ~/.9router, ~/.mnemon, ~/.ollama)"
+    prompt_list="$prompt_list (keeping ~/.hermes, ~/.pi, ~/.claude, ~/.omniroute, ~/.9router, ~/.mnemon, ~/.ollama)"
   fi
   echo "Will remove: $prompt_list" >&2
   printf "Are you sure? [y/N] " >&2

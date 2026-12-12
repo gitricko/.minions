@@ -189,6 +189,7 @@ test_exit_codes() {
   local fakebin="$tmp/fakebin"; mkdir -p "$fakebin"
   make_fake_bin "$fakebin" "pi" "1.1.0"
   make_fake_bin "$fakebin" "hermes" "Hermes Agent v0.23.1 (2026.9.24) · upstream 3b421578"
+  make_fake_bin "$fakebin" "claude" "2.1.341"
   # Healthy: both pids alive, use live ports or fake them
   echo "$$" > "$mh/var/run/omniroute.pid"
   echo "$$" > "$mh/var/run/9router.pid"

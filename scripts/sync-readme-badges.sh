@@ -39,6 +39,7 @@ drift = []
 LABELS = {
     'HERMES': 'Hermes%20Agent',
     'PI': 'PI%20Agent',
+    'CLAUDECODE': 'Claude%20Code',
     'OMNIROUTE': 'OmniRoute',
     'NINEROUTER': '9Router',
     'MNEMON': 'Mnemon',

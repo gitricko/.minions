@@ -168,9 +168,10 @@ install_rc=$?
 set -e
 if [ $install_rc -eq 0 ]; then
     # Check for connection attempts during install (should be none)
-    if echo "$install_out" | grep -qE "Connection error|127\.0\.0\.1:20128|127\.0\.0\.1:7352"; then
+    # Exclude our own wiring log line which mentions the gateway URL but makes no connection.
+    if echo "$install_out" | grep -v "Wired Claude Code gateway" | grep -qE "Connection error|127\.0\.0\.1:20128|127\.0\.0\.1:7352"; then
         log_error "install.sh attempted connections to OmniRoute/9Router (services not up yet)"
-        echo "$install_out" | grep -E "Connection error|127\.0\.0\.1:20128|127\.0\.0\.1:7352" | head -5
+        echo "$install_out" | grep -v "Wired Claude Code gateway" | grep -E "Connection error|127\.0\.0\.1:20128|127\.0\.0\.1:7352" | head -5
         cleanup
         exit 1
     fi

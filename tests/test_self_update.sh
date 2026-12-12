@@ -325,11 +325,13 @@ test_sha_fetch() { with_temp_env _fixture_sha_fetch; }
 # ─── SHA fetch: bare bumps (no --open-pr) must NOT touch sha256 ──
 _fixture_sha_untouched() { # tmpenv tmpdeps tmpnode
   local tmpenv="$1" tmpdeps="$2" tmpnode="$3" source_sha256 after_sha256
-  source_sha256=$(python3 -c "import yaml; d=yaml.safe_load(open('$tmpdeps')); print(d['dependencies'][5]['sha256'].get('linux_x64',''))")
+  # Look NODE up by name, not by list index — index 5 broke the day a dep
+  # was inserted ahead of NODE (CLAUDECODE), and any future insert would too.
+  source_sha256=$(python3 -c "import yaml; print(next(x['sha256'].get('linux_x64','') for x in yaml.safe_load(open('$tmpdeps'))['dependencies'] if x['name']=='NODE'))")
   bash "${REPO_ROOT}/scripts/bump.sh" NODE=22.22.2 >/dev/null 2>&1 || {
     bad "sha-untouched bump" "non-zero exit"; return 1
   }
-  after_sha256=$(python3 -c "import yaml; d=yaml.safe_load(open('$tmpdeps')); print(d['dependencies'][5]['sha256'].get('linux_x64',''))")
+  after_sha256=$(python3 -c "import yaml; print(next(x['sha256'].get('linux_x64','') for x in yaml.safe_load(open('$tmpdeps'))['dependencies'] if x['name']=='NODE'))")
   [ "$source_sha256" = "$after_sha256" ] && [ -n "$source_sha256" ] \
     && ok "bare bump leaves sha256 unchanged (no --open-pr)" \
     || { bad "bare bump sha untouched" "sha256 changed or empty"; return 1; }

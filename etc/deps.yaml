@@ -26,9 +26,16 @@ dependencies:
     sha_source: none
 
   - name: PI
-    version: "1.9.1"
+    version: "1.10.0"
     source_type: npm
     package: "@earendil-works/pi-coding-agent"
+    channel: latest
+    sha_source: none
+
+  - name: CLAUDECODE
+    version: "2.1.346"
+    source_type: npm
+    package: "@anthropic-ai/claude-code"
     channel: latest
     sha_source: none
 
@@ -121,7 +128,7 @@ dependencies:
       macos_arm64: "52d17a0e4611b998c30aab437361a93503e0a9d0c9dc89e8f7eec21794aaa042"
 
   - name: TAILSCALE
-    version: "1.106.4"
+    version: "1.106.5"
     source_type: release_tarball
     repo: tailscale/tailscale
     release_url: https://pkgs.tailscale.com/stable/
@@ -132,7 +139,7 @@ dependencies:
     sha_source: release_assets
     platforms: [linux_x64, linux_arm64]
     sha256:
-      linux_x64: "b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1"
-      linux_arm64: "60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d"
+      linux_x64: "260dac5f494b7cac5f15afcf52231295e225d7d4200d3cee5af8ba53bc6ccf60"
+      linux_arm64: "1b73d75f98f3cbc86783b6a8354e1c1935946b025703311cf3dee2ba473b0c14"
 
 

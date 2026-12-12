@@ -400,6 +400,44 @@ else
   echo "   (skipped)"
 fi
 
+# ── 5b. Claude Code (CLI version + gateway config) ───────────────────────
+section "Claude Code"
+
+if ! should_skip "claude"; then
+  _cl_bin=""
+  if [ -x "${MINIONS_HOME}/bin/claude" ]; then _cl_bin="${MINIONS_HOME}/bin/claude"
+  elif command -v claude >/dev/null 2>&1; then _cl_bin="$(command -v claude)"
+  fi
+  if [ -z "${_cl_bin}" ]; then
+    echo "   (not installed -- skip, install with: ~/.minions/install.sh  [default]  or  ~/.minions/install.sh --no-claude to skip)"
+    json_add "claude:installed" "ok" "not installed -- skip" "{}"
+  else
+    set +e
+    _cl_ver=$("${_cl_bin}" --version 2>&1 | head -1)
+    set -e
+    if [ -n "${_cl_ver}" ]; then _ok "claude" "${_cl_ver}"; json_add "claude:cli" "ok" "${_cl_ver}" "{}"
+    else _ok "claude" "installed"; json_add "claude:cli" "ok" "installed" "{}"; fi
+    # Gateway config probe -- non-fatal (warn, never critical), like Pi/Hermes
+    # sibling checks for optional components.
+    if [ -f "${HOME}/.claude/settings.json" ]; then
+      _cl_base=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('env',{}).get('ANTHROPIC_BASE_URL',''))" "${HOME}/.claude/settings.json" 2>/dev/null || echo "")
+      if [ -n "${_cl_base}" ]; then
+        _ok "Config" "base_url=${_cl_base}"
+        json_add "claude:config" "ok" "base_url=${_cl_base}" "{\"base_url\":\"${_cl_base}\"}"
+      else
+        _warn "Config" "ANTHROPIC_BASE_URL not set in ~/.claude/settings.json (re-run boot.sh)"
+        json_add "claude:config" "warn" "gateway not configured" "{}"
+      fi
+    else
+      _warn "Config" "no config at ${HOME}/.claude/settings.json (re-run install.sh)"
+      json_add "claude:config" "warn" "config not found" "{}"
+    fi
+  fi
+  unset _cl_bin _cl_ver _cl_base
+else
+  echo "   (skipped)"
+fi
+
 # ── 5. Disk ──────────────────────────────────────────────────────────────────
 section "Disk"
 

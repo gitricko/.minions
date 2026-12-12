@@ -11,12 +11,12 @@
 #   1. Detects OS/arch
 #   2. Creates ~/.minions directory structure
 #   3. Checks/installs prerequisites (Node, uv)
-#   4. Vendors/installs: Hermes, Pi-Agent, OmniRoute, 9Router, Mnemon
+#   4. Vendors/installs: Hermes, Pi-Agent, Claude Code, OmniRoute, 9Router, Mnemon
 #   4. Copies config templates to standard locations with port interpolation
 #   5. Fixes macOS quarantine where needed
 #
 # Usage:
-#   install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama]
+#   install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-claude] [--no-ollama]
 #
 # Environment (set in ~/.bashrc BEFORE running):
 #   OMNIROUTE_PORT=20128   (default)
@@ -103,6 +103,7 @@ INSTALL_HERMES=1
 INSTALL_OMNIROUTE=1
 INSTALL_NINEROUTER=1
 INSTALL_PI=1
+INSTALL_CLAUDE=1
 INSTALL_OLLAMA=1
 INSTALL_TAILSCALE=1
 INSTALL_HERDR=1
@@ -132,6 +133,10 @@ while [ $# -gt 0 ]; do
             ;;
         --no-pi)
             INSTALL_PI=0
+            shift
+            ;;
+        --no-claude)
+            INSTALL_CLAUDE=0
             shift
             ;;
         --no-ollama)
@@ -164,8 +169,9 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h|--help)
-            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root] [--no-herdr] [--no-hc]"
+            echo "Usage: install.sh [--no-hermes] [--no-omniroute] [--no-9router] [--no-pi] [--no-claude] [--no-ollama] [--no-tailscale] [--tailscale] [--tailscale-root] [--no-herdr] [--no-hc]"
             echo ""
+            echo "  --no-claude      Skip Claude Code CLI (default: installed)"
             echo "  --no-tailscale    Skip Tailscale (default: installed, userspace)"
             echo "  --tailscale       Install Tailscale (userspace, no sudo) [default]"
             echo "  --tailscale-root  Install Tailscale and defer to systemd (requires root)"
@@ -289,6 +295,8 @@ cp -f "${SCRIPT_DIR}/etc/enable-fm.sh" "${MINIONS_HOME}/etc/enable-fm.sh"
 # shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/pi.sh"
 # shellcheck disable=SC1091
+. "${MINIONS_HOME}/lib/claude.sh"
+# shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/hermes.sh"
 # shellcheck disable=SC1091
 . "${MINIONS_HOME}/lib/npm_packages.sh"
@@ -336,6 +344,11 @@ mkdir -p "${HOME}/.mnemon" "${HOME}/.ollama" "${HOME}/.9router" 2>/dev/null || t
 if [ "${INSTALL_PI}" -eq 1 ]; then
     log_info "Installing Pi-Agent..."
     ensure_pi
+fi
+
+if [ "${INSTALL_CLAUDE}" -eq 1 ]; then
+    log_info "Installing Claude Code CLI..."
+    ensure_claude
 fi
 
 log_info "Installing OmniRoute..."
@@ -393,6 +406,28 @@ fi
 
 # Phase 22: install mnemon plugin (idempotent)
 install_mnemon_plugin
+
+# Claude Code: mnemon target first, THEN the gateway merge — the merge is
+# last so the final settings.json always carries ANTHROPIC_* env pointing at
+# this machine's local gateway while preserving whatever mnemon/hooks wrote
+# (hermes-webtop does the same integration: settings + `mnemon setup --target
+# claude-code`). Merge-only, non-fatal, idempotent.
+if [ "${INSTALL_CLAUDE}" -eq 1 ] && [ -x "${MINIONS_HOME}/bin/claude" ]; then
+    _CL_MNEMON=""
+    if command -v mnemon >/dev/null 2>&1; then
+        _CL_MNEMON="$(command -v mnemon)"
+    elif [ -x "${MINIONS_HOME}/bin/mnemon" ]; then
+        _CL_MNEMON="${MINIONS_HOME}/bin/mnemon"
+    fi
+    if [ -n "${_CL_MNEMON}" ]; then
+        "${_CL_MNEMON}" setup --yes --global --target claude-code \
+            || log_warn "mnemon claude-code setup failed (non-fatal)"
+    fi
+    unset _CL_MNEMON
+    wire_claude_settings "${HOME}/.claude/settings.json" \
+        "http://127.0.0.1:${OMNIROUTE_PORT}" "auto-fastest" "no-key-needed" \
+        || log_warn "Claude Code settings wiring failed (non-fatal)"
+fi
 
 # Phase 22: knowledge asset copy
 #   dev        → skip (assets live in repo; boot.sh will symlink)
@@ -653,6 +688,9 @@ echo ""
 echo "  Components installed to: ${MINIONS_HOME}"
 if [ "${INSTALL_PI}" -eq 1 ]; then
     echo "    - Pi-Agent:    ${MINIONS_HOME}/bin/pi (version ${PI_VERSION:-unknown})"
+fi
+if [ "${INSTALL_CLAUDE}" -eq 1 ]; then
+    echo "    - Claude Code: ${MINIONS_HOME}/bin/claude (version ${CLAUDECODE_VERSION:-unknown})"
 fi
 echo "    - OmniRoute:   ${MINIONS_HOME}/bin/omniroute (version ${OMNIROUTE_VERSION:-unknown})"
 echo "    - 9Router:     ${MINIONS_HOME}/bin/9router (version ${NINEROUTER_VERSION:-unknown})"

@@ -107,6 +107,22 @@ fi
 wire_pi_skills_path "${HOME}/.pi/agent/settings.json" "${_PI_SKILLS_PATH}"
 wire_pi_default_trust_always "${HOME}/.pi/agent/settings.json"
 
+# Claude Code gateway re-assert -- idempotent merge of the local OmniRoute
+# endpoint into ~/.claude/settings.json on every boot (env keys only; hooks,
+# permissions and user keys preserved). Gated on the installed binary so a
+# --no-claude install writes nothing; file-guarded so a lib/ tree older than
+# this boot.sh (dev-mode pull without reinstall) cannot kill the boot.
+if [ -f "${LIB_DIR}/claude.sh" ]; then
+    # shellcheck disable=SC1091
+    . "${LIB_DIR}/claude.sh"
+    if [ -x "${MINIONS_HOME}/bin/claude" ]; then
+        wire_claude_settings "${HOME}/.claude/settings.json" \
+            "http://${OMNIROUTE_HOST}:${OMNIROUTE_PORT}" \
+            "auto-fastest" "no-key-needed" \
+            || log_warn "Claude Code settings re-assert failed (non-fatal)"
+    fi
+fi
+
 # Tailscale install choice (persisted by install.sh --tailscale) -- presence-gated boot.
 # Source knowledge.env if present to get TAILSCALE_MODE/TAILSCALE_SOCKET.
 if [ -f "${MINIONS_HOME}/etc/knowledge.env" ]; then
@@ -410,6 +426,9 @@ else
     echo "  ✅ 9router      http://${NINEROUTER_HOST}:${NINEROUTER_PORT}/v1"
     echo "  ✅ pi-agent     CLI ready (invoked on demand)"
     echo "  ✅ hermes       CLI ready (preinstalled)"
+    if [ -x "${MINIONS_HOME}/bin/claude" ]; then
+        echo "  ✅ claude       CLI ready (invoked on demand)"
+    fi
     echo "  ✅ mnemon       memory layer ready"
     if [ -x "${MINIONS_HOME}/bin/ollama" ]; then
         echo "  ✅ ollama       http://localhost:11434 (embeddings: nomic-embed-text)"
