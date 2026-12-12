@@ -33,7 +33,7 @@ dependencies:
     sha_source: none
 
   - name: CLAUDECODE
-    version: "2.1.341"
+    version: "2.1.346"
     source_type: npm
     package: "@anthropic-ai/claude-code"
     channel: latest
