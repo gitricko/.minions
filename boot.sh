@@ -426,6 +426,9 @@ else
     echo "  ✅ 9router      http://${NINEROUTER_HOST}:${NINEROUTER_PORT}/v1"
     echo "  ✅ pi-agent     CLI ready (invoked on demand)"
     echo "  ✅ hermes       CLI ready (preinstalled)"
+    if [ -x "${MINIONS_HOME}/bin/claude" ]; then
+        echo "  ✅ claude       CLI ready (invoked on demand)"
+    fi
     echo "  ✅ mnemon       memory layer ready"
     if [ -x "${MINIONS_HOME}/bin/ollama" ]; then
         echo "  ✅ ollama       http://localhost:11434 (embeddings: nomic-embed-text)"

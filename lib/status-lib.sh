@@ -7,7 +7,7 @@
 #
 # Severity (exit code) — documented, matches self-check.sh 0/1/2 discipline:
 #   omniroute, 9router  → critical (2) when port closed or pid missing
-#   pi, hermes          → warn (1) when binary missing
+#   pi, hermes, claude  → warn (1) when binary missing
 #   ollama              → 0 when binary absent (not installed by choice)
 #                       → warn (1) when binary present but API/pid down
 #   mnemon              → warn (1) when binary missing or DB absent
@@ -347,6 +347,27 @@ _status_probe_hermes() {
     return 0
 }
 
+_status_probe_claude() {
+    _spc_ver=""; _spc_ver=$(_status_cli_version "claude" "CLAUDECODE_VERSION" 2>/dev/null || true)
+    VERSION_CLAUDE="${_spc_ver}"
+    case "${_spc_ver}" in
+        "not installed"* )
+            STATUS_CLAUDE="warn"
+            DETAIL_CLAUDE="${_spc_ver}"
+            ;;
+        "unknown"* )
+            STATUS_CLAUDE="warn"
+            DETAIL_CLAUDE="${_spc_ver}"
+            ;;
+        *)
+            STATUS_CLAUDE="ok"
+            DETAIL_CLAUDE="${_spc_ver}"
+            ;;
+    esac
+    unset _spc_ver
+    return 0
+}
+
 _status_probe_mnemon() {
     _spm_ver=""; _spm_ver=$(_status_cli_version "mnemon" "MNEMON_VERSION" 2>/dev/null || true)
     VERSION_MNEMON="${_spm_ver}"
@@ -545,6 +566,7 @@ status_collect() {
     _status_probe_ollama || true
     _status_probe_pi || true
     _status_probe_hermes || true
+    _status_probe_claude || true
     _status_probe_mnemon || true
     _status_probe_tailscale || true
     _status_probe_herdr || true
@@ -552,7 +574,7 @@ status_collect() {
     _status_probe_ready || true
     # Max severity: critical(2) > warn(1) > ok/not_installed(0)
     STATUS_EXIT_CODE=0
-    for _sce_s in "${STATUS_OMNIROUTE}" "${STATUS_9ROUTER}" "${STATUS_OLLAMA}" "${STATUS_PI}" "${STATUS_HERMES}" "${STATUS_MNEMON}" "${STATUS_TAILSCALE}" "${STATUS_HERDR}" "${STATUS_HC}" "${STATUS_READY}"; do
+    for _sce_s in "${STATUS_OMNIROUTE}" "${STATUS_9ROUTER}" "${STATUS_OLLAMA}" "${STATUS_PI}" "${STATUS_HERMES}" "${STATUS_CLAUDE}" "${STATUS_MNEMON}" "${STATUS_TAILSCALE}" "${STATUS_HERDR}" "${STATUS_HC}" "${STATUS_READY}"; do
         case "${_sce_s}" in
             critical) STATUS_EXIT_CODE=2; break ;;
             warn) STATUS_EXIT_CODE=1 ;;
@@ -610,6 +632,7 @@ status_render_human() {
     _status_human_row "ollama" "http://localhost:11434" "${STATUS_OLLAMA}" "${DETAIL_OLLAMA}"
     _status_human_row "pi-agent" "CLI" "${STATUS_PI}" "${DETAIL_PI}"
     _status_human_row "hermes" "CLI" "${STATUS_HERMES}" "${DETAIL_HERMES}"
+    _status_human_row "claude" "CLI" "${STATUS_CLAUDE}" "${DETAIL_CLAUDE}"
     _status_human_row "mnemon" "memory layer" "${STATUS_MNEMON}" "${DETAIL_MNEMON}"
     _status_human_row "tailscale" "(opt-in)" "${STATUS_TAILSCALE}" "${DETAIL_TAILSCALE}"
     _status_human_row "herdr" "CLI" "${STATUS_HERDR}" "${DETAIL_HERDR}"
