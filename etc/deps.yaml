@@ -19,10 +19,10 @@ dependencies:
     drift_check: false
 
   - name: HERMES
-    version: "v0.23.6"
+    version: "v1.0.4"
     source_type: github_tag
     repo: NousResearch/hermes-agent
-    selector: "v0*"
+    selector: "v1*"
     sha_source: none
 
   - name: PI
@@ -33,7 +33,7 @@ dependencies:
     sha_source: none
 
   - name: CLAUDECODE
-    version: "2.1.346"
+    version: "2.1.347"
     source_type: npm
     package: "@anthropic-ai/claude-code"
     channel: latest
@@ -47,7 +47,7 @@ dependencies:
     sha_source: none
 
   - name: NINEROUTER
-    version: "0.6.1"
+    version: "0.6.2"
     source_type: npm
     package: 9router
     channel: latest
